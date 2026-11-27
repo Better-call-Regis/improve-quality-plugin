@@ -1,0 +1,16 @@
+{
+  "name": "regis-agent-kit",
+  "owner": {
+    "name": "Diag n'Grow"
+  },
+  "plugins": [
+    {
+      "name": "regis",
+      "source": "./plugins/regis",
+      "description": "Regis, responsable qualité de vos logiciels : lit sa feuille de route priorisée (bugs, maintenabilité, failles) et corrige les problèmes dans l'ordre."
+    }
+  ],
+  "metadata": {
+    "description": "Plugins Regis : le responsable qualité de vos logiciels, pour vos agents de code."
+  }
+}

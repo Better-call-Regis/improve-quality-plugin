@@ -1,0 +1,20 @@
+{
+  "name": "regis",
+  "version": "0.1.0",
+  "description": "Regis, responsable qualité de vos logiciels : lit sa feuille de route priorisée (bugs, maintenabilité, failles) et corrige les problèmes dans l'ordre.",
+  "author": {
+    "name": "Diag n'Grow"
+  },
+  "repository": "https://github.com/diagngrow/regis-agent-kit",
+  "license": "UNLICENSED",
+  "keywords": [
+    "regis",
+    "mcp",
+    "qualité",
+    "audit",
+    "sécurité",
+    "roadmap"
+  ],
+  "homepage": "https://www.bettercallregis.com/",
+  "icon": "./assets/icon.png"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "regis-agent-kit",
+  "interface": { "displayName": "Regis (Diag n'Grow)" },
+  "plugins": [
+    {
+      "name": "regis",
+      "source": { "source": "local", "path": "./plugins/regis" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}
