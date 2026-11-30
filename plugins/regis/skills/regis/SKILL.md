@@ -8,6 +8,7 @@ description: Corriger un logiciel en suivant la feuille de route priorisée de R
 Regis audite le code de tous les logiciels de l'organisation et produit une **feuille de route
 priorisée** (100 problèmes au plus) : les problèmes à corriger, dans l'ordre d'importance.
 Ce skill la lit via le MCP `regis` et corrige les problèmes **dans cet ordre**, un par un.
+Pour corriger un lot avec une PR par dépôt, l'utilisateur lance la commande `improve-quality`.
 
 L'agent lit la feuille de route, mais ne la génère pas, n'y ajoute rien et ne marque rien comme
 résolu : le client la génère depuis le portail (https://www.bettercallregis.com/) et seul un

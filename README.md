@@ -13,6 +13,7 @@ une **feuille de route priorisée**. Ce plugin la met entre les mains de vos age
   `develop` côté serveur, le skill s'en passe s'il est absent) ;
 - le **skill `regis`**, qui apprend à l'agent à corriger les problèmes dans l'ordre,
   un commit par problème, et à ne signaler un faux positif qu'avec une preuve dans le code ;
+- la **commande `improve-quality`**, qui corrige la feuille de route en lot (voir plus bas).
 
 Exemple : « Corrige les 3 premiers problèmes de la feuille de route Regis. »
 
@@ -45,7 +46,7 @@ gemini extensions install https://github.com/diagngrow/regis-agent-kit
 ./install.sh
 ```
 ou à la main :
-- skill : `npx skills add diagngrow/regis-agent-kit --skill regis -g`
+- skill : `npx skills add diagngrow/regis-agent-kit -g`
 - MCP OpenCode (`opencode.json`) :
   `"mcp": { "regis": { "type": "remote", "url": "https://mcp.bettercallregis.com/mcp", "enabled": true } }`
   puis `opencode mcp auth regis`
@@ -68,6 +69,32 @@ ou à la main :
 
 Le MCP est déclaré deux fois (`mcp.json` portable avec `type: streamable-http` et bloc OAuth,
 `.mcp.json` au format Claude Code avec `type: http`) : garder les deux URL alignées.
+
+## La commande improve-quality
+
+```
+/regis:improve-quality                    # toute la feuille de route
+/regis:improve-quality 10                 # les 10 premiers problèmes
+/regis:improve-quality 5 --repo acme/shop --base develop --draft
+```
+
+(Claude Code préfixe les skills d'un plugin par son nom ; dans Codex et les autres agents,
+demander « lance improve-quality sur les 10 premiers problèmes ».)
+
+1. Lit la feuille de route, garde les N premiers, trouve le clone local de chaque dépôt et
+   présente le plan : **rien ne démarre sans votre accord**.
+2. Lance **un sous-agent par dépôt**, en parallèle, chacun dans un worktree à part :
+   un commit par problème, tests et lint, puis **une PR par dépôt** avec le détail de chaque
+   correction. Jamais de merge.
+3. Vous soumet les faux positifs trouvés, avec leurs preuves ; seuls ceux que vous acceptez
+   sont signalés à Regis.
+4. Donne le récapitulatif : problèmes résolus dans les PR, partiels, non corrigés, faux
+   positifs, par dépôt, par type et par niveau.
+5. Propose de mettre à jour les specs du dépôt quand une correction change un comportement,
+   ou, sans specs, d'ajouter un ADR (`docs/adr/NNNN-corrections-regis-<date>.md`) qui
+   historise les corrections. Ce que vous acceptez est ajouté à la PR.
+
+Prérequis : `gh` (ou `glab`) authentifié, et les dépôts clonés sous le dossier courant.
 
 ## Le point Regis du matin
 

@@ -8,7 +8,7 @@ REPO="diagngrow/regis-agent-kit"
 has() { command -v "$1" >/dev/null 2>&1; }
 
 echo "→ Skill (tous les agents compatibles Agent Skills)"
-npx -y skills add "$REPO" --skill regis -g || echo "  ⚠ npx skills a échoué, voir README (installation manuelle)"
+npx -y skills add "$REPO" -g || echo "  ⚠ npx skills a échoué, voir README (installation manuelle)"
 
 if has claude; then
   echo "→ Claude Code"

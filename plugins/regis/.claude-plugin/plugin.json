@@ -1,6 +1,6 @@
 {
   "name": "regis",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Regis, responsable qualité de vos logiciels : lit sa feuille de route priorisée (bugs, maintenabilité, failles) et corrige les problèmes dans l'ordre.",
   "author": {
     "name": "Diag n'Grow"
