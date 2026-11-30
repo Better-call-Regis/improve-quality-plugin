@@ -2,23 +2,23 @@
 
 # improve-quality-plugin
 
-[Regis](https://www.bettercallregis.com/) est le responsable qualité de vos logiciels : il audite
-le code de tous vos logiciels (bugs, défauts de maintenabilité, failles de sécurité) et fournit
-une **feuille de route priorisée**. Ce plugin la met entre les mains de vos agents de code :
+[Regis](https://www.bettercallregis.com/) is the quality manager for your software: it audits
+the code of all your software (bugs, maintainability defects, security flaws) and delivers a
+**prioritized roadmap**. This plugin puts that roadmap in the hands of your coding agents:
 
-- le **MCP Regis** (`https://mcp.bettercallregis.com/mcp`, HTTP + OAuth) :
-  `get_roadmap` (problèmes à corriger, dans l'ordre), `get_roadmap_item` (explication,
-  recommandation, emplacements et extraits de code) et `report_false_positive` (signaler un
-  faux positif preuves à l'appui ; Regis vérifie chaque signalement — encore seulement sur
-  `develop` côté serveur, le skill s'en passe s'il est absent) ;
-- le **skill `regis`**, qui apprend à l'agent à corriger les problèmes dans l'ordre,
-  un commit par problème, et à ne signaler un faux positif qu'avec une preuve dans le code ;
-- la **commande `improve-quality`**, qui corrige la feuille de route en lot (voir plus bas).
+- the **Regis MCP server** (`https://mcp.bettercallregis.com/mcp`, HTTP + OAuth):
+  `get_roadmap` (issues to fix, in order), `get_roadmap_item` (explanation, recommendation,
+  locations and code snippets) and `report_false_positive` (report a false positive with
+  evidence; Regis reviews every report. Not yet available on every server version: the skill
+  works without it);
+- the **`regis` skill**, which teaches the agent to fix issues in order, one commit per issue,
+  and to report a false positive only with evidence in the code;
+- the **`improve-quality` command**, which fixes the roadmap in batches (see below).
 
-Exemple : « Corrige les 3 premiers problèmes de la feuille de route Regis. »
+Example: "Fix the first 3 issues on the Regis roadmap."
 
-Le skill est écrit une seule fois (`plugins/regis/skills/regis/SKILL.md`, format Agent Skills) ;
-chaque outil a seulement un manifeste fin.
+The skills are written once (`plugins/regis/skills/`, Agent Skills format); each tool only
+gets a thin manifest.
 
 ## Installation
 
@@ -27,93 +27,94 @@ chaque outil a seulement un manifeste fin.
 /plugin marketplace add better-call-regis/improve-quality-plugin
 /plugin install regis@better-call-regis
 ```
-Puis `/mcp` → `regis` → authentification.
+Then `/mcp` → `regis` → authenticate.
 
 ### Codex
 ```
 codex plugin marketplace add better-call-regis/improve-quality-plugin
 ```
-Puis dans `codex` : `/plugins` → Regis → installer, et ouvrir une nouvelle session.
-L'OAuth est demandée à l'installation (`policy.authentication: ON_INSTALL`).
+Then in `codex`: `/plugins` → Regis → install, and open a new session.
+OAuth is requested at install time (`policy.authentication: ON_INSTALL`).
 
 ### Gemini CLI
 ```
 gemini extensions install https://github.com/better-call-regis/improve-quality-plugin
 ```
 
-### OpenCode, Cursor, Copilot et les autres
+### OpenCode, Cursor, Copilot and others
 ```
 ./install.sh
 ```
-ou à la main :
-- skill : `npx skills add better-call-regis/improve-quality-plugin -g`
-- MCP OpenCode (`opencode.json`) :
+or manually:
+- skills: `npx skills add better-call-regis/improve-quality-plugin -g`
+- OpenCode MCP (`opencode.json`):
   `"mcp": { "regis": { "type": "remote", "url": "https://mcp.bettercallregis.com/mcp", "enabled": true } }`
-  puis `opencode mcp auth regis`
-- MCP Cursor (`~/.cursor/mcp.json`) :
+  then `opencode mcp auth regis`
+- Cursor MCP (`~/.cursor/mcp.json`):
   `{ "mcpServers": { "regis": { "url": "https://mcp.bettercallregis.com/mcp" } } }`
-- MCP VS Code / Copilot (`.vscode/mcp.json`) :
+- VS Code / Copilot MCP (`.vscode/mcp.json`):
   `{ "servers": { "regis": { "type": "http", "url": "https://mcp.bettercallregis.com/mcp" } } }`
 
-## Structure
+## Layout
 
-| Fichier | Lu par |
+| File | Read by |
 |---|---|
-| `.claude-plugin/marketplace.json` | Claude Code (et l'app Codex, en compatibilité) |
+| `.claude-plugin/marketplace.json` | Claude Code (and the Codex app, for compatibility) |
 | `.agents/plugins/marketplace.json` | Codex |
-| `plugins/regis/plugin.json` + `mcp.json` | Codex (format portable agent-plugins.org) |
+| `plugins/regis/plugin.json` + `mcp.json` | Codex (portable agent-plugins.org format) |
 | `plugins/regis/.claude-plugin/plugin.json` + `.mcp.json` | Claude Code |
 | `plugins/regis/.devin-plugin/plugin.json` | Devin |
 | `gemini-extension.json` + `GEMINI.md` | Gemini CLI |
-| `plugins/regis/skills/regis/SKILL.md` | tous |
+| `plugins/regis/skills/` | all |
 
-Le MCP est déclaré deux fois (`mcp.json` portable avec `type: streamable-http` et bloc OAuth,
-`.mcp.json` au format Claude Code avec `type: http`) : garder les deux URL alignées.
+The MCP server is declared twice (portable `mcp.json` with `type: streamable-http` and an OAuth
+block, `.mcp.json` in Claude Code format with `type: http`): keep both URLs in sync.
 
-## La commande improve-quality
+## The improve-quality command
 
 ```
-/regis:improve-quality                    # toute la feuille de route
-/regis:improve-quality 10                 # les 10 premiers problèmes
+/regis:improve-quality                    # the whole roadmap
+/regis:improve-quality 10                 # the first 10 issues
 /regis:improve-quality 5 --repo acme/shop --base develop --draft
 ```
 
-(Claude Code préfixe les skills d'un plugin par son nom ; dans Codex et les autres agents,
-demander « lance improve-quality sur les 10 premiers problèmes ».)
+(Claude Code prefixes a plugin's skills with the plugin name; in Codex and other agents,
+ask "run improve-quality on the first 10 issues".)
 
-1. Lit la feuille de route, garde les N premiers, trouve le clone local de chaque dépôt et
-   présente le plan : **rien ne démarre sans votre accord**.
-2. Lance **un sous-agent par dépôt**, en parallèle, chacun dans un worktree à part :
-   un commit par problème, tests et lint, puis **une PR par dépôt** avec le détail de chaque
-   correction. Jamais de merge.
-3. Vous soumet les faux positifs trouvés, avec leurs preuves ; seuls ceux que vous acceptez
-   sont signalés à Regis.
-4. Donne le récapitulatif : problèmes résolus dans les PR, partiels, non corrigés, faux
-   positifs, par dépôt, par type et par niveau.
-5. Propose de mettre à jour les specs du dépôt quand une correction change un comportement,
-   ou, sans specs, d'ajouter un ADR (`docs/adr/NNNN-corrections-regis-<date>.md`) qui
-   historise les corrections. Ce que vous acceptez est ajouté à la PR.
+1. Reads the roadmap, keeps the first N issues, finds the local clone of each repository and
+   presents the plan: **nothing starts without your approval**.
+2. Starts **one sub-agent per repository**, in parallel, each in its own worktree:
+   one commit per issue, tests and lint, then **one PR per repository** detailing each fix.
+   Never merges.
+3. Shows you the false positives it found, with their evidence; only the ones you accept
+   are reported to Regis.
+4. Gives a recap: issues resolved in the PRs, partial, not fixed, false positives, by
+   repository, by type and by level.
+5. Offers to update the repository's specs when a fix changes a behavior or, if there are no
+   specs, to add an ADR (`docs/adr/NNNN-regis-fixes-<date>.md`) that records the fixes.
+   Whatever you accept is added to the PR.
 
-Prérequis : `gh` (ou `glab`) authentifié. Un dépôt introuvable sous le dossier courant : l'agent demande son chemin, puis propose de le cloner s'il n'est pas sur la machine.
+Requirements: `gh` (or `glab`) authenticated. If a repository can't be found under the current
+folder, the agent asks for its path, then offers to clone it if it isn't on the machine.
 
-## Le point Regis du matin
+## The morning Regis check-in
 
-Le skill demande à l'agent de consulter la feuille de route à la première session de la
-journée sur un dépôt. Il se déclenche sur sa description, ce qui n'est pas garanti : pour
-le rendre systématique, ajouter dans l'`AGENTS.md` (ou `CLAUDE.md`) du projet :
-« En début de journée, fais le point Regis (skill regis). »
+The skill asks the agent to check the roadmap during the first session of the day on a
+repository. It triggers on its description, which isn't guaranteed: to make it systematic,
+add to the project's `AGENTS.md` (or `CLAUDE.md`):
+"At the start of the day, do the Regis check-in (regis skill)."
 
-## Publier une nouvelle version
+## Releasing a new version
 
-Incrémenter `version` dans `plugins/regis/plugin.json`, `plugins/regis/.claude-plugin/plugin.json`,
-`plugins/regis/.devin-plugin/plugin.json` et `gemini-extension.json`.
+Bump `version` in `plugins/regis/plugin.json`, `plugins/regis/.claude-plugin/plugin.json`,
+`plugins/regis/.devin-plugin/plugin.json` and `gemini-extension.json`.
 
-## Licence
+## License
 
-Le code de ce dépôt (skills, manifestes, scripts) est sous licence [MIT](LICENSE).
-Le nom Regis, Better Call Regis et le logo restent la propriété de Diag n'Grow et ne
-sont pas couverts par cette licence. L'accès au MCP Regis nécessite un compte Regis.
+The code in this repository (skills, manifests, scripts) is licensed under [MIT](LICENSE).
+The Regis and Better Call Regis names and the logo remain the property of Diag n'Grow and are
+not covered by this license. Using the Regis MCP server requires a Regis account.
 
-## Confidentialité
+## Privacy
 
-Politique de confidentialité de Regis : https://www.bettercallregis.com/en/privacy
+Regis privacy policy: https://www.bettercallregis.com/en/privacy

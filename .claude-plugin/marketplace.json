@@ -7,10 +7,10 @@
     {
       "name": "regis",
       "source": "./plugins/regis",
-      "description": "Regis, responsable qualité de vos logiciels : lit sa feuille de route priorisée (bugs, maintenabilité, failles) et corrige les problèmes dans l'ordre."
+      "description": "Regis, the quality manager for your software: reads its prioritized roadmap (bugs, maintainability, security flaws) and fixes the issues in order."
     }
   ],
   "metadata": {
-    "description": "Plugins Regis : le responsable qualité de vos logiciels, pour vos agents de code."
+    "description": "Regis plugins: the quality manager for your software, for your coding agents."
   }
 }

@@ -1,68 +1,68 @@
-# Specs ou ADR après /improve-quality
+# Specs or ADR after /improve-quality
 
-But : garder une trace durable de ce que les corrections ont changé. Une proposition par
-dépôt ayant une PR, présentée après le récapitulatif. **Rien n'est écrit sans l'accord de
-l'utilisateur** ; il peut accepter, modifier ou refuser chaque proposition.
+Goal: keep a lasting record of what the fixes changed. One proposal per repository with a PR,
+presented after the recap. **Nothing is written without the user's approval**; they can
+accept, edit or reject each proposal. Write in the language of the existing specs or ADRs;
+without any, in the user's language (translate the template).
 
-## Cas 1 — le dépôt a des specs (`specs.found` non vide, hors dossier d'ADR)
+## Case 1 — the repository has specs (`specs.found` not empty, ADR folder excluded)
 
-1. Retenir les éléments `corrigé` ou `partiel` dont `behavior_change` n'est pas nul : seuls
-   ceux-là touchent ce que décrit une spec (règle métier, validation, message d'erreur,
-   contrat d'API, exigence de sécurité). Un refactor ou une montée de version sans effet
-   visible ne modifie pas une spec.
-2. Pour chacun, trouver la spec concernée (lire les specs trouvées) et rédiger la
-   modification au format du fichier : nouvelle exigence ou critère d'acceptation, ou
-   correction d'un comportement décrit à tort. Citer la source :
-   « Correction Regis #<rank> (<date>), PR <url> ».
-3. Montrer les modifications proposées (fichier, avant/après). Ne jamais réécrire une spec
-   au-delà de ce que la correction justifie.
-4. Si aucune correction ne change de comportement : le dire, et proposer plutôt l'ADR du cas 2.
+1. Keep the `fixed` or `partial` items whose `behavior_change` is not null: only those affect
+   what a spec describes (business rule, validation, error message, API contract, security
+   requirement). A refactoring or a version upgrade with no visible effect does not change a spec.
+2. For each one, find the relevant spec (read the specs found) and draft the change in the
+   file's format: a new requirement or acceptance criterion, or the correction of a wrongly
+   described behavior. Cite the source:
+   "Regis fix #<rank> (<date>), PR <url>".
+3. Show the proposed changes (file, before/after). Never rewrite a spec beyond what the fix
+   justifies.
+4. If no fix changes a behavior: say so, and offer the ADR from case 2 instead.
 
-## Cas 2 — pas de specs
+## Case 2 — no specs
 
-Proposer un ADR qui historise les corrections :
+Offer an ADR that records the fixes:
 
-- Dossier : le dossier d'ADR existant (`specs.adr_dir`), sinon `docs/adr/`.
-- Nom : numéro suivant celui des ADR existants (`0001` s'il n'y en a pas), au format du
-  dossier, par ex. `docs/adr/0007-corrections-regis-<date>.md`.
-- Format : celui des ADR existants s'il y en a ; sinon le modèle ci-dessous.
+- Folder: the existing ADR folder (`specs.adr_dir`), otherwise `docs/adr/`.
+- Name: the number following the existing ADRs (`0001` if there are none), in the folder's
+  format, e.g. `docs/adr/0007-regis-fixes-<date>.md`.
+- Format: that of the existing ADRs if any; otherwise the template below.
 
 ```markdown
-# <numéro>. Corrections qualité Regis du <date>
+# <number>. Regis quality fixes of <date>
 
-- Statut : accepté
-- Date : <date>
-- PR : <url>
+- Status: accepted
+- Date: <date>
+- PR: <url>
 
-## Contexte
+## Context
 
-Regis, le responsable qualité qui audite le code, a classé les problèmes de ce dépôt dans
-sa feuille de route. Ce lot corrige les <n> premiers, dans l'ordre de priorité.
+Regis, the quality manager that audits the code, ranked this repository's issues in its
+roadmap. This batch fixes the first <n>, in priority order.
 
-## Décisions
+## Decisions
 
-| # | Niveau | Type | Problème | Correction retenue |
+| # | Level | Type | Issue | Chosen fix |
 |---|---|---|---|---|
 | <rank> | <priority_level> | <kind> | <title> | <summary> |
 
-<Pour chaque correction qui change un comportement ou impose une règle durable
-(dépendance minimale, validation obligatoire, interdiction d'un motif), un paragraphe :
-la règle à respecter désormais et pourquoi.>
+<For each fix that changes a behavior or sets a lasting rule
+(minimum dependency version, mandatory validation, banned pattern), one paragraph:
+the rule to follow from now on and why.>
 
-## Écartés
+## Set aside
 
-- Faux positifs signalés à Regis : <emplacement> — <justification courte>
-- Non corrigés : <élément> — <raison>
+- False positives reported to Regis: <location> — <short justification>
+- Not fixed: <item> — <reason>
 
-## Conséquences
+## Consequences
 
-<Ce que les développeurs doivent savoir pour ne pas réintroduire ces problèmes.>
+<What developers need to know so as not to reintroduce these issues.>
 ```
 
-## Appliquer ce qui est accepté
+## Apply what is accepted
 
-Committer sur la branche de la PR du dépôt (`regis/improve-quality-<date>`), par exemple
-via un worktree de cette branche : `docs(specs): <résumé> (Regis <date>)` ou
-`docs(adr): corrections Regis du <date>`, puis pousser (sans `--force`). Ajouter dans la
-description de la PR une ligne « Specs mises à jour : … » ou « ADR : <chemin> ».
-Une proposition refusée n'est pas écrite ailleurs.
+Commit on the repository's PR branch (`regis/improve-quality-<date>`), for example through a
+worktree of that branch: `docs(specs): <summary> (Regis <date>)` or
+`docs(adr): Regis fixes of <date>`, then push (without `--force`). Add a line to the PR
+description: "Specs updated: …" or "ADR: <path>".
+A rejected proposal is not written anywhere else.

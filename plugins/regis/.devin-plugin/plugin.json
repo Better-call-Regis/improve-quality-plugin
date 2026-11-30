@@ -1,7 +1,7 @@
 {
   "name": "regis",
   "version": "0.2.0",
-  "description": "Regis, responsable qualité de vos logiciels : lit sa feuille de route priorisée (bugs, maintenabilité, failles) et corrige les problèmes dans l'ordre.",
+  "description": "Regis, the quality manager for your software: reads its prioritized roadmap (bugs, maintainability, security flaws) and fixes the issues in order.",
   "keywords": [
     "regis",
     "mcp"

@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "regis",
   "version": "0.2.0",
-  "description": "Regis, responsable qualité de vos logiciels : lit sa feuille de route priorisée (bugs, maintenabilité, failles) et corrige les problèmes dans l'ordre.",
+  "description": "Regis, the quality manager for your software: reads its prioritized roadmap (bugs, maintainability, security flaws) and fixes the issues in order.",
   "author": {
     "name": "Diag n'Grow",
     "url": "https://diagngrow.com"
@@ -12,21 +12,21 @@
   "keywords": [
     "regis",
     "mcp",
-    "qualité",
+    "code-quality",
     "audit",
-    "sécurité",
+    "security",
     "roadmap"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Regis",
-        "shortDescription": "Corrige vos logiciels selon la feuille de route Regis",
+        "shortDescription": "Fix your software following the Regis roadmap",
         "developerName": "Diag n'Grow",
         "category": "Productivity",
         "websiteURL": "https://www.bettercallregis.com/",
         "privacyPolicyURL": "https://www.bettercallregis.com/en/privacy",
-        "longDescription": "Regis audite le code de vos logiciels (bugs, défauts de maintenabilité, failles de sécurité) et fournit une feuille de route priorisée. Ce plugin connecte l'agent au MCP Regis et lui apprend à corriger les problèmes dans l'ordre d'importance.",
+        "longDescription": "Regis audits the code of your software (bugs, maintainability defects, security flaws) and delivers a prioritized roadmap. This plugin connects your agent to the Regis MCP and teaches it to fix issues in order of importance.",
         "capabilities": [
           "Read",
           "Write"
@@ -35,8 +35,8 @@
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/icon.png",
         "defaultPrompt": [
-          "Corrige le premier problème de la feuille de route Regis",
-          "Lance improve-quality sur les 10 premiers problèmes de la feuille de route Regis"
+          "Fix the first issue on the Regis roadmap",
+          "Run improve-quality on the first 10 issues of the Regis roadmap"
         ]
       }
     }

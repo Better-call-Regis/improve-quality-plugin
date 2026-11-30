@@ -1,92 +1,94 @@
 ---
 name: improve-quality
-description: Corrige en lot les problèmes prioritaires de la feuille de route Regis (toute la feuille de route par défaut), un sous-agent par dépôt, ouvre une PR par dépôt avec le détail des corrections, signale les faux positifs validés, puis donne un récapitulatif et propose de mettre à jour les specs ou d'historiser les corrections dans un ADR. À lancer par la commande improve-quality.
-argument-hint: "[nombre] [--repo propriétaire/nom]... [--base branche] [--draft]"
+description: Fixes the top issues of the Regis roadmap in a batch (the whole roadmap by default), one sub-agent per repository, opens one PR per repository detailing the fixes, reports the approved false positives, then gives a recap and offers to update the specs or record the fixes in an ADR. Started with the improve-quality command.
+argument-hint: "[count] [--repo owner/name]... [--base branch] [--draft]"
 disable-model-invocation: true
 ---
 
-# /improve-quality — corriger la feuille de route Regis en lot
+# /improve-quality — fix the Regis roadmap in a batch
 
-Ce skill orchestre. Les règles de correction et de faux positifs sont celles du skill `regis`
-(sections 2 et 2 bis) : les appliquer telles quelles, sans les assouplir.
+This skill orchestrates. The rules for fixes and false positives are those of the `regis`
+skill (sections 2 and 2b): apply them as they are, without relaxing them.
 
-## Paramètres
+Talk to the user, and write the recap, in the user's language. Commits, PRs, specs and ADRs
+follow each repository's conventions (language included); without a convention, use the
+user's language.
 
-Lus dans les arguments de la commande ou dans la demande de l'utilisateur :
+## Parameters
 
-| Paramètre | Défaut | Effet |
+Read from the command arguments or the user's request:
+
+| Parameter | Default | Effect |
 |---|---|---|
-| `nombre` | tous | Les N premiers éléments de la feuille de route, dans l'ordre de Regis, tous dépôts confondus. |
-| `--repo propriétaire/nom` (répétable) | tous les dépôts | Limite aux dépôts cités ; `nombre` s'applique après ce filtre. |
-| `--base branche` | branche par défaut du dépôt distant | Branche de départ et cible des PR. |
-| `--draft` | non | Ouvre les PR en brouillon. |
+| `count` | all | The first N roadmap items, in Regis's order, across all repositories. |
+| `--repo owner/name` (repeatable) | all repositories | Limits to the given repositories; `count` applies after this filter. |
+| `--base branch` | remote's default branch | Starting branch and PR target. |
+| `--draft` | no | Opens the PRs as drafts. |
 
-## 1. Préparer
+## 1. Prepare
 
-1. Vérifier le MCP `regis` (skill `regis`, étape 0). S'il manque, s'arrêter.
-2. `get_roadmap()` (ou `get_roadmap(repository)` si un seul `--repo`). Si la feuille de route est
-   vide ou jamais générée, le dire et s'arrêter.
-3. Garder les éléments à traiter : ordre de Regis, filtre `--repo`, puis les `nombre` premiers.
-   Écarter un élément dont tous les emplacements sont résolus ou signalés comme faux positifs.
-4. Regrouper par `repository`.
-5. Trouver le clone local de chaque dépôt : le dossier courant et ses sous-dossiers jusqu'à
-   3 niveaux, en comparant `git remote get-url origin` à `propriétaire/nom` (SSH ou HTTPS,
-   GitHub ou GitLab). Pour un dépôt introuvable :
-   1. **Demander à l'utilisateur le chemin** de son clone (en une seule question qui liste
-      tous les dépôts introuvables). Vérifier le chemin donné (remote `origin` qui correspond) ;
-      s'il ne correspond pas, le dire et redemander.
-   2. Si l'utilisateur répond que le dépôt n'est pas sur la machine, **demander s'il faut le
-      cloner**, et où (défaut : à côté des autres clones). Cloner seulement sur son accord.
-   3. Sans chemin ni clone accepté, exclure le dépôt et le noter dans le récapitulatif.
-6. Vérifier l'outil de PR : `gh` (GitHub) ou `glab` (GitLab), authentifié (`gh auth status`).
-   Sans lui, les sous-agents committent et poussent, et le récapitulatif donne les liens de
-   création de PR.
-7. Présenter le plan et **attendre l'accord de l'utilisateur** : par dépôt, le chemin local,
-   la branche de base, le nombre d'éléments et les 3 premiers (rang, niveau, titre) ; le total.
-   Prévenir si le lot est gros (plus de 20 éléments dans un dépôt) : proposer de réduire
-   `nombre`. Cet accord vaut pour les commits, le push et l'ouverture des PR de ce lot,
-   jamais pour un merge.
+1. Check the `regis` MCP server (`regis` skill, step 0). If it is missing, stop.
+2. `get_roadmap()` (or `get_roadmap(repository)` for a single `--repo`). If the roadmap is
+   empty or was never generated, say so and stop.
+3. Keep the items to handle: Regis's order, `--repo` filter, then the first `count`.
+   Drop an item whose locations are all resolved or reported as false positives.
+4. Group by `repository`.
+5. Find each repository's local clone: the current folder and its subfolders up to
+   3 levels deep, comparing `git remote get-url origin` with `owner/name` (SSH or HTTPS,
+   GitHub or GitLab). For a repository that cannot be found:
+   1. **Ask the user for the path** to their clone (in a single question listing every
+      missing repository). Check the given path (matching `origin` remote); if it does not
+      match, say so and ask again.
+   2. If the user says the repository is not on the machine, **ask whether to clone it**, and
+      where (default: next to the other clones). Clone only with their approval.
+   3. With neither a path nor an accepted clone, exclude the repository and note it in the recap.
+6. Check the PR tool: `gh` (GitHub) or `glab` (GitLab), authenticated (`gh auth status`).
+   Without it, sub-agents commit and push, and the recap gives the PR creation links.
+7. Present the plan and **wait for the user's approval**: per repository, the local path,
+   the base branch, the number of items and the first 3 (rank, level, title); the total.
+   Warn if the batch is large (more than 20 items in one repository): offer to reduce
+   `count`. This approval covers the commits, the push and the opening of PRs for this batch,
+   never a merge.
 
-## 2. Lancer un sous-agent par dépôt
+## 2. Start one sub-agent per repository
 
-- **Plusieurs dépôts** : un sous-agent par dépôt, lancés **en parallèle** si l'outil hôte le
-  permet (Claude Code : outil Agent ; Codex et autres : leurs sous-agents). Sans sous-agents,
-  traiter les dépôts l'un après l'autre en appliquant la même consigne.
-- **Un seul dépôt** : un sous-agent quand même si possible, pour garder le contexte principal
-  léger ; sinon dans la session.
-- Chaque sous-agent reçoit **tout** le contenu de `references/worker.md` (même dossier que ce
-  skill), complété par : le dépôt, son chemin local, la branche de base, `--draft`, la date
-  du jour et la liste ordonnée des éléments (`id`, `rank`, `title`, `kind`, `priority_level`).
-  Le sous-agent ne voit pas cette conversation : tout ce dont il a besoin est dans ce message.
-- Attendre tous les rapports. Un sous-agent en échec n'arrête pas les autres : noter son
-  dépôt en échec avec la raison.
+- **Several repositories**: one sub-agent per repository, started **in parallel** if the host
+  tool allows it (Claude Code: Agent tool; Codex and others: their sub-agents). Without
+  sub-agents, handle the repositories one after another with the same instructions.
+- **A single repository**: still a sub-agent if possible, to keep the main context light;
+  otherwise in the session.
+- Each sub-agent receives **the full content** of `references/worker.md` (same folder as this
+  skill), plus: the repository, its local path, the base branch, `--draft`, today's date,
+  the language to use when the repository has no convention, and the ordered list of items
+  (`id`, `rank`, `title`, `kind`, `priority_level`).
+  The sub-agent does not see this conversation: everything it needs is in that message.
+- Wait for every report. A failed sub-agent does not stop the others: mark its repository
+  as failed, with the reason.
 
-## 3. Faux positifs à valider
+## 3. False positives to approve
 
-Les sous-agents ne signalent rien eux-mêmes : ils renvoient des **candidats** avec leurs
-preuves. Les présenter à l'utilisateur, groupés par dépôt : élément, emplacement
-(`chemin:ligne`), justification, preuves, confiance. Pour chaque candidat accepté, appeler
-`report_false_positive` (skill `regis`, section 2 bis) et noter le `state` renvoyé.
-Candidat refusé : le laisser dans la feuille de route et le noter. Si l'outil
-`report_false_positive` n'existe pas sur le serveur, lister les candidats pour un signalement
-depuis le portail.
+Sub-agents report nothing themselves: they return **candidates** with their evidence. Present
+them to the user, grouped by repository: item, location (`path:line`), justification,
+evidence, confidence. For each accepted candidate, call `report_false_positive` (`regis`
+skill, section 2b) and note the returned `state`.
+Rejected candidate: leave it in the roadmap and note it. If the `report_false_positive` tool
+does not exist on the server, list the candidates so they can be reported from the portal.
 
-## 4. Récapitulatif
+## 4. Recap
 
-Suivre `references/recap.md`. Chiffres tirés des rapports des sous-agents et des appels
-`report_false_positive`, jamais estimés.
+Follow `references/recap.md`. Numbers come from the sub-agents' reports and the
+`report_false_positive` calls, never estimated.
 
-## 5. Specs ou ADR
+## 5. Specs or ADR
 
-Pour chaque dépôt qui a une PR, suivre `references/specs-adr.md` : proposer à l'utilisateur
-de mettre à jour les specs du dépôt, ou, s'il n'en a pas, d'ajouter un ADR qui historise les
-corrections. Rien n'est écrit sans son accord ; ce qui est accepté est committé et poussé
-sur la branche de la PR du dépôt.
+For each repository with a PR, follow `references/specs-adr.md`: offer the user to update the
+repository's specs or, if it has none, to add an ADR that records the fixes. Nothing is
+written without their approval; whatever is accepted is committed and pushed to the
+repository's PR branch.
 
-## Règles
+## Rules
 
-- Ordre de Regis respecté dans chaque dépôt ; pas d'élément ajouté hors de la sélection.
-- Jamais de merge, jamais de push sur la branche de base, jamais de `--force`.
-- Ne jamais dire qu'un problème est résolu dans Regis : la PR le corrige, le prochain audit
-  le constate.
-- Une seule PR par dépôt et par lancement ; relancer la commande crée une nouvelle branche.
+- Regis's order is kept within each repository; no item added outside the selection.
+- Never merge, never push to the base branch, never `--force`.
+- Never say an issue is resolved in Regis: the PR fixes it, the next audit confirms it.
+- A single PR per repository per run; running the command again creates a new branch.

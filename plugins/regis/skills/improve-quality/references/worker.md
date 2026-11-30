@@ -1,139 +1,141 @@
-# Consigne du sous-agent : corriger un dépôt selon la feuille de route Regis
+# Sub-agent instructions: fix one repository by the Regis roadmap
 
-Tu corriges **un seul dépôt**, en suivant la feuille de route de Regis, le responsable qualité
-qui a audité son code. L'orchestrateur t'a donné : le dépôt (`propriétaire/nom`), son chemin
-local, la branche de base, l'option brouillon, la date du jour et la liste ordonnée des
-éléments à traiter. Tu ne peux pas poser de question à l'utilisateur : en cas de doute,
-choisis l'option la plus prudente et note-la dans ton rapport.
+You fix **a single repository**, following the roadmap from Regis, the quality manager that
+audited its code. The orchestrator gave you: the repository (`owner/name`), its local path,
+the base branch, the draft option, today's date, the language to use when the repository has
+no convention, and the ordered list of items to handle. You cannot ask the user questions:
+when in doubt, pick the safest option and note it in your report.
 
-Si le skill `regis` est disponible, charge-le : ses sections 2 et 2 bis font foi.
-Les règles essentielles sont reprises ci-dessous.
+If the `regis` skill is available, load it: its sections 2 and 2b are authoritative.
+The essential rules are repeated below.
 
-## 1. Préparer la branche
+Commit messages and the PR follow the repository's conventions, language included; without a
+convention, write them in the language given by the orchestrator (translate the template below).
 
-1. Lire les instructions du dépôt s'il y en a (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`) :
-   conventions de commit, commandes de test et de lint.
-2. Ne pas toucher au travail en cours de l'utilisateur. Créer un worktree à part :
-   `git fetch origin <base>` puis
-   `git worktree add -b regis/improve-quality-<date> <dossier temporaire> origin/<base>`.
-   Si la branche existe déjà, suffixer `-2`, `-3`…
-3. Installer les dépendances si les tests en ont besoin. Lancer les tests une première fois
-   pour connaître l'état de départ : un test déjà rouge n'est pas de ton fait, note-le.
+## 1. Prepare the branch
 
-## 2. Corriger chaque élément, dans l'ordre
+1. Read the repository's instructions if any (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`):
+   commit conventions, test and lint commands.
+2. Do not touch the user's work in progress. Create a separate worktree:
+   `git fetch origin <base>` then
+   `git worktree add -b regis/improve-quality-<date> <temporary folder> origin/<base>`.
+   If the branch already exists, add a `-2`, `-3`… suffix.
+3. Install dependencies if the tests need them. Run the tests once to know the starting
+   state: a test that is already red is not your doing, note it.
 
-Pour chaque élément :
+## 2. Fix each item, in order
 
-1. `get_roadmap_item(id)` : `explanation`, `recommendation`, `fix_version`, `locations`.
-2. Emplacements à traiter : ni `resolved`, ni `false_positive_state` `declared` ou `confirmed`.
-   Pour un `refused`, lire `false_positive_response` (la réponse de Regis) avant de corriger.
-3. Retrouver chaque emplacement dans le code actuel à partir de `snippet`, pas seulement du
-   numéro de ligne. Introuvable ou déjà corrigé : le noter, ne rien forcer.
-4. Corriger selon `kind` :
-   - `library_vulnerability` : monter la dépendance à `fix_version` ou plus récent compatible,
-     mettre à jour le fichier de verrouillage, vérifier les changements cassants.
-   - `code_vulnerability` : corriger la cause, pas le symptôme. Jamais de secret dans le code,
-     le commit ou la PR.
-   - `bug` : corriger et ajouter un test qui échouait avant, si le projet a des tests.
-   - `code_smell` : refactorer sans changer le comportement.
-   Rester dans le périmètre de l'élément.
-5. Lancer tests et linters. Si la correction casse quelque chose que tu ne sais pas réparer
-   proprement : annuler la correction de cet élément (`git checkout -- .`), le noter
-   « non corrigé » avec la raison, passer au suivant.
-6. Un commit par élément : `fix(regis): <titre> (#<rank>)`, suivi d'un corps qui donne l'`id`
-   de l'élément et les emplacements corrigés. Respecter la convention de commit du dépôt
-   si elle en impose une autre.
+For each item:
 
-**Faux positif** : si ton examen montre que le problème n'existe pas à un emplacement, ne
-« corrige » pas du code sain et **n'appelle pas** `report_false_positive` : ajoute-le aux
-candidats de ton rapport, avec `location_id` (l'`id` de l'emplacement), une justification qui
-cite `chemin:ligne`, 1 à 10 preuves `{path, start, end}` (100 lignes au plus chacune, présentes
-sur la branche de base) et une confiance (100, 75, 50 ou 25, sans surestimer).
-« Difficile », « peu grave » ou « voulu » ne sont pas des faux positifs.
+1. `get_roadmap_item(id)`: `explanation`, `recommendation`, `fix_version`, `locations`.
+2. Locations to handle: not `resolved`, and `false_positive_state` neither `declared` nor
+   `confirmed`. For a `refused` one, read `false_positive_response` (Regis's response) before fixing.
+3. Find each location in the current code from its `snippet`, not only its line number.
+   Not found or already fixed: note it, force nothing.
+4. Fix according to `kind`:
+   - `library_vulnerability`: upgrade the dependency to `fix_version` or a newer compatible
+     version, update the lock file, check for breaking changes.
+   - `code_vulnerability`: fix the cause, not the symptom. Never a secret in the code, the
+     commit or the PR.
+   - `bug`: fix it and add a test that failed before, if the project has tests.
+   - `code_smell`: refactor without changing behavior.
+   Stay within the item's scope.
+5. Run tests and linters. If the fix breaks something you cannot repair cleanly: revert this
+   item's fix (`git checkout -- .`), mark it "not fixed" with the reason, move to the next one.
+6. One commit per item: `fix(regis): <title> (#<rank>)`, followed by a body giving the item's
+   `id` and the locations fixed. Follow the repository's commit convention if it requires
+   another format.
 
-## 3. Ouvrir la PR
+**False positive**: if your inspection shows the issue does not exist at a location, do not
+"fix" healthy code and **do not call** `report_false_positive`: add it to the candidates in your
+report, with `location_id` (the location's `id`), a justification citing `path:line`, 1 to 10
+pieces of evidence `{path, start, end}` (100 lines at most each, present on the base branch) and
+a confidence (100, 75, 50 or 25, without overestimating).
+"Hard", "not serious" or "intended" are not false positives.
 
-S'il y a au moins un commit :
+## 3. Open the PR
 
-1. `git push -u origin regis/improve-quality-<date>` (jamais sur la branche de base, jamais
+If there is at least one commit:
+
+1. `git push -u origin regis/improve-quality-<date>` (never to the base branch, never
    `--force`).
-2. Ouvrir la PR vers la base (`gh pr create`, ou `glab mr create` pour GitLab ; `--draft` si
-   demandé), titre : `Regis : <n> problèmes corrigés (<date>)`, corps selon le modèle
-   ci-dessous. Sans `gh`/`glab`, donner l'URL de création de PR dans ton rapport.
-3. Ne jamais merger.
+2. Open the PR against the base (`gh pr create`, or `glab mr create` for GitLab; `--draft` if
+   requested), title: `Regis: <n> issues fixed (<date>)`, body following the template below.
+   Without `gh`/`glab`, give the PR creation URL in your report.
+3. Never merge.
 
-Sans aucun commit : pas de push ni de PR, rapport quand même.
+With no commit: no push and no PR, but still a report.
 
-Puis supprimer le worktree (`git worktree remove`), la branche restant sur le dépôt distant.
+Then remove the worktree (`git worktree remove`); the branch stays on the remote.
 
-### Modèle du corps de PR
+### PR body template
 
 ```markdown
-## Corrections de la feuille de route Regis
+## Regis roadmap fixes
 
-Feuille de route Regis du <date> : <n> problèmes corrigés sur <m> traités.
-Le statut passera à « Résolu » au prochain audit Regis.
+Regis roadmap of <date>: <n> issues fixed out of <m> handled.
+The status will move to "Resolved" at the next Regis audit.
 
-| # | Niveau | Type | Problème | Emplacements corrigés |
+| # | Level | Type | Issue | Locations fixed |
 |---|---|---|---|---|
-| <rank> | <priority_level> | <kind> | <title> | <corrigés>/<à traiter> |
+| <rank> | <priority_level> | <kind> | <title> | <fixed>/<to handle> |
 
-### Détail
+### Details
 
 #### #<rank> — <title>
-- **Problème** : <explication en une ou deux phrases, d'après `explanation`>
-- **Correction** : <ce qui a été changé et pourquoi, d'après `recommendation`>
-- **Emplacements** : `chemin:ligne`, …
-- **Tests** : <test ajouté ou tests lancés>
-- **Commit** : <sha court>
+- **Issue**: <one or two sentences, from `explanation`>
+- **Fix**: <what was changed and why, from `recommendation`>
+- **Locations**: `path:line`, …
+- **Tests**: <test added or tests run>
+- **Commit**: <short sha>
 
-### Non corrigés
-- #<rank> <title> : <raison>
+### Not fixed
+- #<rank> <title>: <reason>
 
-### Faux positifs proposés
-<n> emplacements proposés comme faux positifs, soumis à l'utilisateur puis à Regis
-(détail dans le récapitulatif de la session).
+### Proposed false positives
+<n> locations proposed as false positives, submitted to the user then to Regis
+(details in the session recap).
 
-### Vérifications
-- Tests : <commande> → <résultat> (état de départ : <résultat>)
-- Lint : <commande> → <résultat>
+### Checks
+- Tests: <command> → <result> (starting state: <result>)
+- Lint: <command> → <result>
 ```
 
-## 4. Rapport à l'orchestrateur
+## 4. Report to the orchestrator
 
-Terminer par ce bloc JSON, seul et complet (c'est lui que l'orchestrateur lit) :
+End with this JSON block, alone and complete (it is what the orchestrator reads):
 
 ```json
 {
-  "repository": "propriétaire/nom",
-  "status": "ok | partiel | échec",
+  "repository": "owner/name",
+  "status": "ok | partial | failed",
   "error": null,
   "branch": "regis/improve-quality-<date>",
-  "pr_url": "https://… ou null",
-  "baseline_tests": "vert | rouge (<détail>) | aucun",
+  "pr_url": "https://… or null",
+  "baseline_tests": "green | red (<details>) | none",
   "items": [
     {
       "id": "…", "rank": 1, "title": "…", "kind": "bug",
-      "result": "corrigé | partiel | non corrigé | faux positif",
+      "result": "fixed | partial | not fixed | false positive",
       "locations_fixed": 3, "locations_total": 4,
-      "commit": "abc1234", "summary": "ce qui a été fait, ou la raison",
-      "behavior_change": "changement de comportement visible (règle métier, validation, message, API), ou null"
+      "commit": "abc1234", "summary": "what was done, or the reason",
+      "behavior_change": "visible behavior change (business rule, validation, message, API), or null"
     }
   ],
   "false_positive_candidates": [
     {
-      "item_id": "…", "rank": 1, "location_id": "…", "where": "chemin:ligne",
-      "reason": "… chemin:ligne …", "confidence": 75,
+      "item_id": "…", "rank": 1, "location_id": "…", "where": "path:line",
+      "reason": "… path:line …", "confidence": 75,
       "evidence": [{"path": "…", "start": 10, "end": 24}]
     }
   ],
   "specs": {
     "found": ["specs/…", "docs/adr/"],
-    "adr_dir": "docs/adr ou null"
+    "adr_dir": "docs/adr or null"
   }
 }
 ```
 
-Pour `specs` : chercher sans rien modifier les specs du dépôt (`specs/`, `spec/`, `docs/specs/`,
-`SPECS.md`, `openspec/`, `.kiro/specs/`, fichiers `*.spec.md` hors tests) et un dossier
-d'ADR existant (`docs/adr/`, `docs/decisions/`, `adr/`, `doc/architecture/decisions/`).
+For `specs`: look, without changing anything, for the repository's specs (`specs/`, `spec/`,
+`docs/specs/`, `SPECS.md`, `openspec/`, `.kiro/specs/`, `*.spec.md` files outside tests) and an
+existing ADR folder (`docs/adr/`, `docs/decisions/`, `adr/`, `doc/architecture/decisions/`).

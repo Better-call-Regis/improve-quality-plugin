@@ -1,40 +1,41 @@
-# Récapitulatif de /improve-quality
+# /improve-quality recap
 
-Chiffres tirés des rapports JSON des sous-agents et des réponses de `report_false_positive`.
-Une valeur inconnue s'écrit « ? », jamais estimée.
+Numbers come from the sub-agents' JSON reports and the `report_false_positive` responses.
+An unknown value is written "?", never estimated. Write the recap in the user's language
+(translate the template).
 
-Définitions :
-- **Problème résolu dans une PR** : élément au résultat `corrigé` (tous ses emplacements à
-  traiter corrigés). `partiel` est compté à part.
-- **Emplacements corrigés** : somme de `locations_fixed`.
-- **Faux positifs** : candidats proposés, acceptés par l'utilisateur et signalés à Regis
-  (avec leur `state`, `declared` = en attente de vérification), refusés par l'utilisateur.
+Definitions:
+- **Issue resolved in a PR**: item whose result is `fixed` (all its locations to handle were
+  fixed). `partial` is counted separately.
+- **Locations fixed**: sum of `locations_fixed`.
+- **False positives**: candidates proposed, accepted by the user and reported to Regis
+  (with their `state`, `declared` = awaiting review), rejected by the user.
 
-## Modèle
+## Template
 
 ```markdown
-## Regis — récapitulatif du <date>
+## Regis — recap of <date>
 
-**<résolus> problèmes résolus dans <nb PR> PR**, sur <traités> traités
-(<partiels> partiels, <non corrigés> non corrigés), <emplacements> emplacements corrigés.
-Faux positifs : <signalés> signalés à Regis, <refusés> écartés par vous.
+**<resolved> issues resolved in <nb PRs> PRs**, out of <handled> handled
+(<partial> partial, <not fixed> not fixed), <locations> locations fixed.
+False positives: <reported> reported to Regis, <rejected> rejected by you.
 
-| Dépôt | PR | Résolus | Partiels | Non corrigés | Faux positifs signalés | Tests |
+| Repository | PR | Resolved | Partial | Not fixed | False positives reported | Tests |
 |---|---|---|---|---|---|---|
-| propriétaire/nom | [#12](url) | 5 | 1 | 1 | 2 | vert |
-| **Total** | <nb PR> | … | … | … | … | |
+| owner/name | [#12](url) | 5 | 1 | 1 | 2 | green |
+| **Total** | <nb PRs> | … | … | … | … | |
 
-Par type : bugs <n>, maintenabilité <n>, failles du code <n>, librairies <n>.
-Par niveau : critique-urgent <n>, urgent <n>, normal <n>, bas <n>, très bas <n>.
+By type: bugs <n>, maintainability <n>, code flaws <n>, libraries <n>.
+By level: critical-urgent <n>, urgent <n>, normal <n>, low <n>, very low <n>.
 
-### À regarder
-- <dépôt> : <élément non corrigé ou partiel> — <raison>
-- <dépôt> : tests déjà rouges avant les corrections (<détail>)
-- <dépôt> : échec du sous-agent — <raison>
+### To look at
+- <repository>: <item not fixed or partial> — <reason>
+- <repository>: tests already red before the fixes (<details>)
+- <repository>: sub-agent failed — <reason>
 
-### Suite
-- Relire et merger les PR ; le prochain audit Regis passera les problèmes à « Résolu ».
-- Faux positifs en attente de la vérification de Regis : <n>.
+### Next steps
+- Review and merge the PRs; the next Regis audit will move the issues to "Resolved".
+- False positives awaiting Regis's review: <n>.
 ```
 
-Garder le tableau même pour un seul dépôt. Omettre « À regarder » s'il est vide.
+Keep the table even for a single repository. Omit "To look at" if it is empty.

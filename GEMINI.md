@@ -1,4 +1,4 @@
 # Regis
 
-Le MCP `regis` est disponible. Avant de l'utiliser, lis et applique
-`plugins/regis/skills/regis/SKILL.md` (procédure complète).
+The `regis` MCP server is available. Before using it, read and follow
+`plugins/regis/skills/regis/SKILL.md` (full procedure).

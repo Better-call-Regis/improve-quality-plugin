@@ -1,170 +1,170 @@
 ---
 name: regis
-description: Corriger un logiciel en suivant la feuille de route priorisée de Regis, le responsable qualité qui audite le code (bugs, défauts de maintenabilité, failles de sécurité, librairies vulnérables). Utiliser à la première session de la journée sur un dépôt pour faire le point sur les priorités, et quand l'utilisateur parle de Regis, de sa feuille de route ou de son audit, ou demande de corriger les problèmes les plus prioritaires, la dette technique, les bugs ou les failles remontés par l'audit.
+description: Fix software by following the prioritized roadmap from Regis, the quality manager that audits code (bugs, maintainability defects, security flaws, vulnerable libraries). Use during the first session of the day on a repository to review priorities, and whenever the user mentions Regis, its roadmap or its audit, or asks to fix the highest-priority issues, technical debt, bugs or security flaws reported by the audit.
 ---
 
-# Regis — corriger selon la feuille de route
+# Regis — fixing by the roadmap
 
-Regis audite le code de tous les logiciels de l'organisation et produit une **feuille de route
-priorisée** (100 problèmes au plus) : les problèmes à corriger, dans l'ordre d'importance.
-Ce skill la lit via le MCP `regis` et corrige les problèmes **dans cet ordre**, un par un.
-Pour corriger un lot avec une PR par dépôt, l'utilisateur lance la commande `improve-quality`.
+Regis audits the code of all the organization's software and produces a **prioritized
+roadmap** (100 issues at most): the issues to fix, in order of importance.
+This skill reads it through the `regis` MCP server and fixes the issues **in that order**, one
+at a time. To fix a batch with one PR per repository, the user runs the `improve-quality` command.
 
-L'agent lit la feuille de route, mais ne la génère pas, n'y ajoute rien et ne marque rien comme
-résolu : le client la génère depuis le portail (https://www.bettercallregis.com/) et seul un
-nouvel audit fait passer un problème à « Résolu ». **Seule écriture possible** : signaler un
-emplacement comme faux positif, preuves à l'appui (section 2 bis), et Regis vérifie chaque signalement.
+The agent reads the roadmap but never generates it, adds to it or marks anything as resolved:
+the customer generates it from the portal (https://www.bettercallregis.com/) and only a new
+audit moves an issue to "Resolved". **The only write allowed**: reporting a location as a false
+positive, with evidence (section 2b); Regis reviews every report.
 
-## 0. Vérifier que le MCP est disponible
+Talk to the user in their language. Commit messages and PR descriptions follow the
+repository's conventions (language included); without a convention, use the user's language.
 
-Les outils attendus sont `get_roadmap` et `get_roadmap_item` du serveur `regis`, et, selon la
-version du serveur, `report_false_positive`. Si ce dernier est absent, ne pas signaler de faux
-positif : lister les cas suspects dans le compte rendu pour que l'utilisateur les signale
-depuis le portail.
-S'ils sont absents, ne pas improviser : donner la commande d'installation de l'outil de
-l'utilisateur, puis s'arrêter.
+## 0. Check that the MCP server is available
 
-| Outil | Commande |
+The expected tools are `get_roadmap` and `get_roadmap_item` from the `regis` server and,
+depending on the server version, `report_false_positive`. If the latter is missing, do not
+report false positives: list the suspect locations in the report so the user can report them
+from the portal.
+If the first two are missing, do not improvise: give the install command for the user's tool,
+then stop.
+
+| Tool | Command |
 |---|---|
-| Claude Code | `claude mcp add --transport http regis https://mcp.bettercallregis.com/mcp` puis `/mcp` pour se connecter |
-| Codex | `codex mcp add regis --url https://mcp.bettercallregis.com/mcp` puis `codex mcp login regis` |
-| OpenCode | ajouter `regis` dans `opencode.json` puis `opencode mcp auth regis` |
-| Autre | https://github.com/better-call-regis/improve-quality-plugin |
+| Claude Code | `claude mcp add --transport http regis https://mcp.bettercallregis.com/mcp` then `/mcp` to sign in |
+| Codex | `codex mcp add regis --url https://mcp.bettercallregis.com/mcp` then `codex mcp login regis` |
+| OpenCode | add `regis` to `opencode.json` then `opencode mcp auth regis` |
+| Other | https://github.com/better-call-regis/improve-quality-plugin |
 
-La connexion ouvre le portail Regis, où l'utilisateur autorise l'agent avec son compte.
-Ne jamais lui demander de coller un jeton.
+Signing in opens the Regis portal, where the user authorizes the agent with their account.
+Never ask the user to paste a token.
 
-## Routine : le point Regis du matin
+## Routine: the morning Regis check-in
 
-La feuille de route change à chaque audit : l'agent la consulte **régulièrement**, sans
-attendre qu'on la lui demande.
+The roadmap changes with every audit: the agent checks it **regularly**, without waiting to
+be asked.
 
-- **Première session de la journée sur un dépôt** : avant la première tâche, faire le point
-  Regis (étape 1, en lecture seule) et le présenter en 5 lignes au plus :
-  date de la dernière génération, nombre d'éléments pour ce dépôt, les 3 premiers
-  (rang, niveau, titre), et ce qui a changé depuis la veille si c'est visible
-  (`resolved_locations_count` en hausse, nouveaux éléments en tête, faux positifs
-  confirmés ou refusés par Regis depuis le dernier point).
-  Puis enchaîner sur la demande de l'utilisateur : le point ne la remplace pas,
-  et aucune correction ne démarre sans son accord.
-- **Avant de toucher un fichier** qui figure dans les `locations` d'un élément de la feuille de
-  route, le signaler : la tâche en cours est peut-être l'occasion de le corriger.
-- **Fin de tâche** : si du temps reste ou si l'utilisateur demande « et maintenant ? »,
-  proposer le premier élément non traité.
-- Rester discret : si le MCP est absent, si le dépôt n'est pas audité
-  (`AUDIT_REPOSITORY_NOT_SELECTED`) ou si la feuille de route est vide, le dire en une ligne
-  au plus et passer à la suite, sans répéter ce message dans la journée.
+- **First session of the day on a repository**: before the first task, do the Regis check-in
+  (step 1, read-only) and present it in 5 lines at most:
+  date of the last generation, number of items for this repository, the first 3
+  (rank, level, title), and what changed since yesterday when visible
+  (`resolved_locations_count` going up, new items at the top, false positives confirmed or
+  refused by Regis since the last check-in).
+  Then move on to the user's request: the check-in does not replace it, and no fix starts
+  without their approval.
+- **Before touching a file** listed in the `locations` of a roadmap item, mention it: the
+  current task may be a chance to fix it.
+- **End of a task**: if there is time left or the user asks "what next?", suggest the first
+  untreated item.
+- Stay discreet: if the MCP server is missing, the repository is not audited
+  (`AUDIT_REPOSITORY_NOT_SELECTED`) or the roadmap is empty, say so in one line at most and
+  move on, without repeating it during the day.
 
-## 1. Lire la feuille de route
+## 1. Read the roadmap
 
-1. Déterminer le dépôt courant au format `propriétaire/nom` depuis `git remote get-url origin`
-   (ex. `git@github.com:acme/shop.git` → `acme/shop`).
-2. Appeler `get_roadmap(repository="propriétaire/nom")`. Sans dépôt git, ou si l'utilisateur
-   veut une vue d'ensemble, appeler `get_roadmap()` sans argument (tous les logiciels).
-3. Lire la réponse :
-   - `items` : problèmes « Dans la feuille de route », **déjà triés** par priorité.
-     Champs utiles : `id`, `rank`, `score` (sur 100), `priority_level`
+1. Find the current repository as `owner/name` from `git remote get-url origin`
+   (e.g. `git@github.com:acme/shop.git` → `acme/shop`).
+2. Call `get_roadmap(repository="owner/name")`. Without a git repository, or if the user wants
+   an overview, call `get_roadmap()` with no argument (all software).
+3. Read the response:
+   - `items`: issues "In the roadmap", **already sorted** by priority.
+     Useful fields: `id`, `rank`, `score` (out of 100), `priority_level`
      (`critical_urgent` > `urgent` > `normal` > `low` > `very_low`), `kind`
      (`bug`, `code_smell`, `code_vulnerability`, `library_vulnerability`), `title`,
      `repository`, `locations_count`, `resolved_locations_count`, `input_tokens`.
-   - `generation.generated_at` : date de la dernière génération. Si elle est nulle ou si
-     `items` est vide, le dire à l'utilisateur (feuille de route à générer depuis le portail)
-     et s'arrêter.
-4. Présenter les premiers éléments (rang, niveau, type, titre) et confirmer avec l'utilisateur
-   combien en traiter, sauf s'il l'a déjà dit. Par défaut : le premier.
+   - `generation.generated_at`: date of the last generation. If it is null or `items` is
+     empty, tell the user (the roadmap must be generated from the portal) and stop.
+4. Present the first items (rank, level, type, title) and confirm with the user how many to
+   handle, unless they already said. Default: the first one.
 
-Ne pas réordonner : l'ordre de Regis fait foi. Ne traiter que les éléments du dépôt courant ;
-pour un autre `repository`, le signaler au lieu de changer de dépôt.
+Do not reorder: Regis's order is authoritative. Only handle items for the current repository;
+for another `repository`, mention it instead of switching repositories.
 
-## 2. Corriger un élément
+## 2. Fix an item
 
-Pour chaque élément, dans l'ordre :
+For each item, in order:
 
-1. `get_roadmap_item(id)` → `explanation` (la règle ou la faille), `recommendation`,
-   `fix_version` (librairie), et `locations` : `path`, `lines`, `status`, `snippet`
-   (extrait du code au commit audité, pour les 10 premiers emplacements).
-2. Ignorer les emplacements au statut `resolved` et ceux dont `false_positive_state` vaut
-   `declared` (en cours de vérification par Regis) ou `confirmed`. Un emplacement `refused`
-   est à corriger : lire `false_positive_response`, l'explication de Regis, avant de s'y attaquer.
-   Le code a pu bouger depuis l'audit : retrouver chaque emplacement en comparant `snippet`
-   au fichier actuel, pas seulement par numéro de ligne. Un emplacement introuvable ou déjà
-   corrigé est noté, pas forcé.
-   Si l'examen montre que le problème n'existe pas à un emplacement, voir la section 2 bis
-   au lieu de « corriger » du code sain.
-3. Corriger selon `kind` :
-   - `library_vulnerability` : monter la dépendance à `fix_version` (ou plus récent compatible),
-     mettre à jour le fichier de verrouillage, vérifier les changements cassants.
-   - `code_vulnerability` : corriger la cause (validation, échappement, contrôle d'accès…),
-     pas seulement le symptôme. Ne jamais écrire un secret dans le code ou le commit.
-   - `bug` : corriger et ajouter un test qui échouait avant la correction, si le projet a des tests.
-   - `code_smell` : refactorer sans changer le comportement.
-   Corriger **tous** les emplacements non résolus de l'élément, en suivant `recommendation`
-   et les conventions du dépôt (AGENTS.md, CLAUDE.md, linters).
-4. Lancer les tests et linters du projet ; ne pas passer à la suite tant qu'ils échouent
-   à cause de la correction.
-5. Un commit par élément, message du type `fix(regis): <titre> (#<rank>, <id>)`.
-   Ne pas pousser sans l'accord de l'utilisateur.
+1. `get_roadmap_item(id)` → `explanation` (the rule or flaw), `recommendation`,
+   `fix_version` (library), and `locations`: `path`, `lines`, `status`, `snippet`
+   (code excerpt at the audited commit, for the first 10 locations).
+2. Skip locations with status `resolved` and those whose `false_positive_state` is
+   `declared` (being reviewed by Regis) or `confirmed`. A `refused` location must be fixed:
+   read `false_positive_response`, Regis's explanation, before working on it.
+   The code may have moved since the audit: find each location by comparing `snippet` with the
+   current file, not only by line number. A location that cannot be found or is already fixed
+   is noted, not forced.
+   If inspection shows the issue does not exist at a location, see section 2b instead of
+   "fixing" healthy code.
+3. Fix according to `kind`:
+   - `library_vulnerability`: upgrade the dependency to `fix_version` (or a newer compatible
+     version), update the lock file, check for breaking changes.
+   - `code_vulnerability`: fix the cause (validation, escaping, access control…), not just
+     the symptom. Never write a secret in the code or the commit.
+   - `bug`: fix it and add a test that failed before the fix, if the project has tests.
+   - `code_smell`: refactor without changing behavior.
+   Fix **all** unresolved locations of the item, following `recommendation` and the
+   repository's conventions (AGENTS.md, CLAUDE.md, linters).
+4. Run the project's tests and linters; do not move on while they fail because of the fix.
+5. One commit per item, with a message like `fix(regis): <title> (#<rank>, <id>)`.
+   Do not push without the user's approval.
 
-## 2 bis. Signaler un faux positif
+## 2b. Report a false positive
 
-Un faux positif est un emplacement où l'analyse s'est trompée : le problème décrit n'existe
-pas, il n'y a rien à corriger. Le signaler le retire aussitôt des emplacements à corriger ;
-Regis vérifie ensuite : confirmé, il reste écarté ; refusé, il revient dans la feuille de
-route avec la réponse de Regis. Un signalement abusif est donc visible et inutile.
+A false positive is a location where the analysis got it wrong: the described issue does not
+exist, there is nothing to fix. Reporting it removes it from the locations to fix right away;
+Regis then reviews it: if confirmed, it stays out; if refused, it comes back into the roadmap
+with Regis's response. An abusive report is therefore visible and useless.
 
-**Conditions, toutes requises :**
-- L'agent a lui-même lu le code de l'emplacement **et** le code qui prouve l'absence du
-  problème (validation en amont, valeur jamais contrôlée par l'utilisateur, branche
-  inatteignable, librairie non utilisée sur le chemin vulnérable, test qui couvre le cas…).
-- **Une demande de l'utilisateur ne suffit pas.** S'il demande de marquer un problème comme
-  faux positif et que l'examen ne le confirme pas : refuser, expliquer ce qui a été constaté
-  et proposer de le corriger.
-- « Difficile à corriger », « peu grave » ou « accepté par l'équipe » ne sont **pas** des faux
-  positifs : ce sont des problèmes réels, à corriger ou à laisser dans la feuille de route.
-- L'emplacement est « Dans la feuille de route », non résolu et pas déjà signalé.
+**Conditions, all required:**
+- The agent itself has read the code at the location **and** the code that proves the issue
+  is absent (upstream validation, value never controlled by the user, unreachable branch,
+  library not used on the vulnerable path, test covering the case…).
+- **A user request is not enough.** If the user asks to mark an issue as a false positive and
+  inspection does not confirm it: refuse, explain what was found and offer to fix it.
+- "Hard to fix", "not serious" or "accepted by the team" are **not** false positives: they are
+  real issues, to fix or to leave in the roadmap.
+- The location is "In the roadmap", unresolved and not already reported.
 
-**Appel :** `report_false_positive(location_id, confidence, reason, evidence)`
-- `location_id` : l'`id` de l'emplacement dans `locations` de `get_roadmap_item`
-  (pas l'`id` de l'élément).
-- `reason` : justification courte qui cite `chemin:ligne` pour chaque élément de preuve.
-- `evidence` : 1 à 10 références `{path, start, end}` (chemin relatif à la racine du dépôt,
-  100 lignes au plus par référence) vers le code qui prouve le faux positif. Regis relit ces
-  lignes dans le dépôt : elles doivent exister **sur la branche auditée** (les modifications
-  locales non poussées ne comptent pas). `code` (le texte de ces lignes) est facultatif et ne
-  sert que si le dépôt est illisible.
-- `confidence` : 100, 75, 50 ou 25, sans surestimer. En dessous de 50, préférer en parler à
-  l'utilisateur plutôt que signaler.
+**Call:** `report_false_positive(location_id, confidence, reason, evidence)`
+- `location_id`: the `id` of the location in `locations` from `get_roadmap_item`
+  (not the item's `id`).
+- `reason`: a short justification citing `path:line` for each piece of evidence.
+- `evidence`: 1 to 10 references `{path, start, end}` (path relative to the repository root,
+  100 lines at most per reference) to the code that proves the false positive. Regis re-reads
+  these lines in the repository: they must exist **on the audited branch** (unpushed local
+  changes do not count). `code` (the text of those lines) is optional and only used if the
+  repository cannot be read.
+- `confidence`: 100, 75, 50 or 25, without overestimating. Below 50, discuss it with the user
+  rather than reporting.
 
-Faire valider par l'utilisateur avant d'appeler l'outil, en lui montrant l'emplacement, la
-justification et les preuves. Face à l'utilisateur, appeler le vérificateur « Regis ».
-Aucun commit pour un faux positif.
+Get the user's approval before calling the tool, showing them the location, the justification
+and the evidence. When talking to the user, call the reviewer "Regis".
+No commit for a false positive.
 
-## 3. Rendre compte
+## 3. Report back
 
-Pour chaque élément traité : rang, titre, emplacements corrigés, signalés comme faux positifs
-(avec le `state` renvoyé : `declared` = en attente de vérification par Regis) ou ignorés (et pourquoi),
-tests lancés, commit. Rappeler que le statut passera à « Résolu » au prochain audit Regis,
-lancé depuis le portail.
+For each item handled: rank, title, locations fixed, reported as false positives
+(with the returned `state`: `declared` = awaiting review by Regis) or skipped (and why),
+tests run, commit. Remind the user that the status will move to "Resolved" at the next Regis
+audit, started from the portal.
 
-## Erreurs du MCP
+## MCP errors
 
-Les erreurs métier arrivent en `isError` avec un `code` :
+Business errors come back with `isError` and a `code`:
 
 | Code | Action |
 |---|---|
-| `AUDIT_REPOSITORY_NOT_SELECTED` | Le dépôt n'est pas audité par Regis : le dire, proposer `get_roadmap()` sans dépôt. |
-| `ROADMAP_ITEM_NOT_FOUND` | L'élément n'est plus dans la feuille de route (régénérée) : relire `get_roadmap`. |
-| `UNAUTHENTICATED` ou HTTP 401 | Connexion expirée ou révoquée : demander à l'utilisateur de se reconnecter (étape 0). |
-| `ROADMAP_LOCATION_NOT_FOUND` | `location_id` faux (souvent l'`id` de l'élément au lieu de celui de l'emplacement) : relire `get_roadmap_item`. |
-| `FALSE_POSITIVE_ALREADY_REPORTED` | Déjà signalé : ne pas réessayer. |
-| `FALSE_POSITIVE_NOT_IN_ROADMAP` | Emplacement résolu ou hors feuille de route : rien à signaler. |
-| `FALSE_POSITIVE_EVIDENCE_REQUIRED` / `FALSE_POSITIVE_EVIDENCE_INVALID` | Preuves absentes, plage de plus de 100 lignes, chemin absolu ou lignes introuvables dans le dépôt : corriger les références, ou renoncer si la preuve n'existe que localement. |
-| `FALSE_POSITIVE_REASON_REQUIRED` / `FALSE_POSITIVE_CONFIDENCE_INVALID` | Ajouter la justification `chemin:ligne` ; confiance parmi 100, 75, 50, 25. |
+| `AUDIT_REPOSITORY_NOT_SELECTED` | The repository is not audited by Regis: say so, offer `get_roadmap()` without a repository. |
+| `ROADMAP_ITEM_NOT_FOUND` | The item is no longer in the roadmap (regenerated): read `get_roadmap` again. |
+| `UNAUTHENTICATED` or HTTP 401 | Sign-in expired or revoked: ask the user to sign in again (step 0). |
+| `ROADMAP_LOCATION_NOT_FOUND` | Wrong `location_id` (often the item's `id` instead of the location's): read `get_roadmap_item` again. |
+| `FALSE_POSITIVE_ALREADY_REPORTED` | Already reported: do not retry. |
+| `FALSE_POSITIVE_NOT_IN_ROADMAP` | Location resolved or outside the roadmap: nothing to report. |
+| `FALSE_POSITIVE_EVIDENCE_REQUIRED` / `FALSE_POSITIVE_EVIDENCE_INVALID` | Missing evidence, range over 100 lines, absolute path or lines not found in the repository: fix the references, or give up if the evidence only exists locally. |
+| `FALSE_POSITIVE_REASON_REQUIRED` / `FALSE_POSITIVE_CONFIDENCE_INVALID` | Add the `path:line` justification; confidence must be 100, 75, 50 or 25. |
 
-## Règles
+## Rules
 
-- L'ordre de la feuille de route fait foi ; ne pas sauter un élément sans le dire.
-- Ne jamais prétendre qu'un problème est résolu dans Regis : seul un audit le constate.
-- Ne jamais signaler un faux positif pour se débarrasser d'un problème gênant : seulement
-  avec une preuve dans le code, que Regis pourra relire.
-- Rester dans le périmètre de l'élément : pas de refactor opportuniste à côté.
+- The roadmap order is authoritative; never skip an item without saying so.
+- Never claim an issue is resolved in Regis: only an audit can establish that.
+- Never report a false positive to get rid of an inconvenient issue: only with evidence in the
+  code that Regis can re-read.
+- Stay within the item's scope: no opportunistic refactoring on the side.
