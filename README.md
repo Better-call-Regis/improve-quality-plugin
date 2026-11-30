@@ -2,7 +2,7 @@
 
 # improve-quality-plugin
 
-[Regis](https://www.bettercallregis.com/) is the quality manager for your software: it audits
+[Regis](https://www.bettercallregis.com/en) is the quality manager for your software: it audits
 the code of all your software (bugs, maintainability defects, security flaws) and delivers a
 **prioritized roadmap**. This plugin puts that roadmap in the hands of your coding agents:
 
