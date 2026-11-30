@@ -31,8 +31,13 @@ Lus dans les arguments de la commande ou dans la demande de l'utilisateur :
 4. Regrouper par `repository`.
 5. Trouver le clone local de chaque dépôt : le dossier courant et ses sous-dossiers jusqu'à
    3 niveaux, en comparant `git remote get-url origin` à `propriétaire/nom` (SSH ou HTTPS,
-   GitHub ou GitLab). Un dépôt sans clone local : proposer de le cloner dans un dossier de
-   travail, sinon l'exclure.
+   GitHub ou GitLab). Pour un dépôt introuvable :
+   1. **Demander à l'utilisateur le chemin** de son clone (en une seule question qui liste
+      tous les dépôts introuvables). Vérifier le chemin donné (remote `origin` qui correspond) ;
+      s'il ne correspond pas, le dire et redemander.
+   2. Si l'utilisateur répond que le dépôt n'est pas sur la machine, **demander s'il faut le
+      cloner**, et où (défaut : à côté des autres clones). Cloner seulement sur son accord.
+   3. Sans chemin ni clone accepté, exclure le dépôt et le noter dans le récapitulatif.
 6. Vérifier l'outil de PR : `gh` (GitHub) ou `glab` (GitLab), authentifié (`gh auth status`).
    Sans lui, les sous-agents committent et poussent, et le récapitulatif donne les liens de
    création de PR.

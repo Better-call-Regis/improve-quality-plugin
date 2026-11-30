@@ -94,7 +94,7 @@ demander « lance improve-quality sur les 10 premiers problèmes ».)
    ou, sans specs, d'ajouter un ADR (`docs/adr/NNNN-corrections-regis-<date>.md`) qui
    historise les corrections. Ce que vous acceptez est ajouté à la PR.
 
-Prérequis : `gh` (ou `glab`) authentifié, et les dépôts clonés sous le dossier courant.
+Prérequis : `gh` (ou `glab`) authentifié. Un dépôt introuvable sous le dossier courant : l'agent demande son chemin, puis propose de le cloner s'il n'est pas sur la machine.
 
 ## Le point Regis du matin
 
