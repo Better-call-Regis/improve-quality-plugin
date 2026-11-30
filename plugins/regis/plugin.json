@@ -24,7 +24,7 @@
         "shortDescription": "Fix your software following the Regis roadmap",
         "developerName": "Diag n'Grow",
         "category": "Productivity",
-        "websiteURL": "https://www.bettercallregis.com/",
+        "websiteURL": "https://www.bettercallregis.com/en",
         "privacyPolicyURL": "https://www.bettercallregis.com/en/privacy",
         "longDescription": "Regis audits the code of your software (bugs, maintainability defects, security flaws) and delivers a prioritized roadmap. This plugin connects your agent to the Regis MCP and teaches it to fix issues in order of importance.",
         "capabilities": [
@@ -41,5 +41,5 @@
       }
     }
   },
-  "homepage": "https://www.bettercallregis.com/"
+  "homepage": "https://www.bettercallregis.com/en"
 }
