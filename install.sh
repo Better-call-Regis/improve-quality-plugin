@@ -4,7 +4,7 @@
 set -euo pipefail
 
 URL="https://mcp.bettercallregis.com/mcp"
-REPO="diagngrow/regis-agent-kit"
+REPO="better-call-regis/improve-quality-plugin"
 has() { command -v "$1" >/dev/null 2>&1; }
 
 echo "→ Skill (tous les agents compatibles Agent Skills)"

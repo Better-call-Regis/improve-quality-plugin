@@ -1,5 +1,5 @@
 {
-  "name": "regis-agent-kit",
+  "name": "better-call-regis",
   "interface": { "displayName": "Regis (Diag n'Grow)" },
   "plugins": [
     {

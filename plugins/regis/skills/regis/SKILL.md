@@ -29,7 +29,7 @@ l'utilisateur, puis s'arrêter.
 | Claude Code | `claude mcp add --transport http regis https://mcp.bettercallregis.com/mcp` puis `/mcp` pour se connecter |
 | Codex | `codex mcp add regis --url https://mcp.bettercallregis.com/mcp` puis `codex mcp login regis` |
 | OpenCode | ajouter `regis` dans `opencode.json` puis `opencode mcp auth regis` |
-| Autre | https://github.com/diagngrow/regis-agent-kit |
+| Autre | https://github.com/better-call-regis/improve-quality-plugin |
 
 La connexion ouvre le portail Regis, où l'utilisateur autorise l'agent avec son compte.
 Ne jamais lui demander de coller un jeton.

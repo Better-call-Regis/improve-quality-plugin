@@ -1,6 +1,6 @@
 <img src="plugins/regis/assets/logo.svg" alt="better call Regis" width="320">
 
-# regis-agent-kit
+# improve-quality-plugin
 
 [Regis](https://www.bettercallregis.com/) est le responsable qualité de vos logiciels : il audite
 le code de tous vos logiciels (bugs, défauts de maintenabilité, failles de sécurité) et fournit
@@ -24,21 +24,21 @@ chaque outil a seulement un manifeste fin.
 
 ### Claude Code
 ```
-/plugin marketplace add diagngrow/regis-agent-kit
-/plugin install regis@regis-agent-kit
+/plugin marketplace add better-call-regis/improve-quality-plugin
+/plugin install regis@better-call-regis
 ```
 Puis `/mcp` → `regis` → authentification.
 
 ### Codex
 ```
-codex plugin marketplace add diagngrow/regis-agent-kit
+codex plugin marketplace add better-call-regis/improve-quality-plugin
 ```
 Puis dans `codex` : `/plugins` → Regis → installer, et ouvrir une nouvelle session.
 L'OAuth est demandée à l'installation (`policy.authentication: ON_INSTALL`).
 
 ### Gemini CLI
 ```
-gemini extensions install https://github.com/diagngrow/regis-agent-kit
+gemini extensions install https://github.com/better-call-regis/improve-quality-plugin
 ```
 
 ### OpenCode, Cursor, Copilot et les autres
@@ -46,7 +46,7 @@ gemini extensions install https://github.com/diagngrow/regis-agent-kit
 ./install.sh
 ```
 ou à la main :
-- skill : `npx skills add diagngrow/regis-agent-kit -g`
+- skill : `npx skills add better-call-regis/improve-quality-plugin -g`
 - MCP OpenCode (`opencode.json`) :
   `"mcp": { "regis": { "type": "remote", "url": "https://mcp.bettercallregis.com/mcp", "enabled": true } }`
   puis `opencode mcp auth regis`
