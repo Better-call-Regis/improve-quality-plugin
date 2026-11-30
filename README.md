@@ -113,3 +113,7 @@ Incrémenter `version` dans `plugins/regis/plugin.json`, `plugins/regis/.claude-
 Le code de ce dépôt (skills, manifestes, scripts) est sous licence [MIT](LICENSE).
 Le nom Regis, Better Call Regis et le logo restent la propriété de Diag n'Grow et ne
 sont pas couverts par cette licence. L'accès au MCP Regis nécessite un compte Regis.
+
+## Confidentialité
+
+Politique de confidentialité de Regis : https://www.bettercallregis.com/en/privacy

@@ -16,5 +16,6 @@
     "roadmap"
   ],
   "homepage": "https://www.bettercallregis.com/",
-  "icon": "./assets/icon.png"
+  "icon": "./assets/icon.png",
+  "privacyPolicyUrl": "https://www.bettercallregis.com/en/privacy"
 }

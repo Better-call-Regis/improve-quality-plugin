@@ -25,6 +25,7 @@
         "developerName": "Diag n'Grow",
         "category": "Productivity",
         "websiteURL": "https://www.bettercallregis.com/",
+        "privacyPolicyURL": "https://www.bettercallregis.com/en/privacy",
         "longDescription": "Regis audite le code de vos logiciels (bugs, défauts de maintenabilité, failles de sécurité) et fournit une feuille de route priorisée. Ce plugin connecte l'agent au MCP Regis et lui apprend à corriger les problèmes dans l'ordre d'importance.",
         "capabilities": [
           "Read",
